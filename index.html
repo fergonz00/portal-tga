@@ -534,7 +534,7 @@ const APPS = [
   {
     id: 'calidad',
     title: 'Calidad',
-    desc: 'Encuesta al cliente despues de la entrega: alertas, problemas y quien atendio.',
+    desc: 'Encuestas de Ventas y Postventa, quejas, capacitacion y Control PCGC de VW.',
     url: 'https://calidad.titogonzalez.online',
     icon: 'Q',
     color: 'teal',
@@ -543,8 +543,14 @@ const APPS = [
     // Calidad pregunta al API que solapas tiene habilitadas y esconde el resto.
     // mlopez (gerente de Postventa), mlbitz y marianom ven SOLO Postventa;
     // los duenios ven Ventas y Postventa.
+    // Control PCGC (04-12-2026): mlubrano (Calidad) y los vendedores entran a la
+    // tarjeta "Control PCGC" de adentro. Quien ve que lo decide la solapa Usuarios
+    // de Control PCGC; aca solo se abre la puerta. Al sumar un vendedor alla,
+    // sumarlo aca tambien.
     requiereUsuario: ['fngonzalez', 'fgonzalez', 'cgonzalez', 'marianom',
-                      'mlopez', 'mlbitz'],
+                      'mlopez', 'mlbitz',
+                      'mlubrano', 'jnaddeo', 'mcastro', 'jcastro', 'aloisi',
+                      'gbuena', 'jfazzini', 'dclement'],
   },
   {
     id: 'campo',
