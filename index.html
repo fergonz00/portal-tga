@@ -173,6 +173,8 @@ a { color: inherit; text-decoration: none; }
   margin-top: 12px;
   font-family: monospace;
 }
+.app-card.proximamente { opacity: .5; filter: grayscale(1); cursor: not-allowed; }
+.app-card.proximamente:hover { transform: none; box-shadow: none; }
 .app-card .card-badge {
   position: absolute; top: 14px; right: 14px;
   background: var(--vw-grey-1);
@@ -551,6 +553,10 @@ const APPS = [
                       'mlopez', 'mlbitz',
                       'mlubrano', 'jnaddeo', 'mcastro', 'jcastro', 'aloisi',
                       'gbuena', 'jfazzini', 'dclement'],
+    // Los vendedores la ven en GRIS con "Proximamente" y no entran (Matias, 04-12-2026):
+    // Control PCGC todavia no esta abierto para ellos. Para habilitarlos, vaciar esta
+    // lista (y poner PCGC_VENDEDORES=1 en el proyecto pcgc-tga de Vercel).
+    proximamentePara: ['jnaddeo', 'mcastro', 'jcastro', 'aloisi', 'gbuena', 'jfazzini', 'dclement'],
   },
   {
     id: 'campo',
@@ -901,11 +907,13 @@ function _computeAppsVisibles() {
 
 function _appCardHtml(app) {
   const host = (() => { try { return new URL(app.url).host; } catch { return ''; } })();
-  const isExternal = app.url && app.url !== '#';
-  const badge = app.badge ? `<span class="card-badge">${app.badge}</span>` : '';
-  const onClick = isExternal ? `onclick="openApp('${app.url}')"` : 'onclick="alert(\'Próximamente\')"';
+  const usuarioCard = (currentSession && currentSession.usuario) || '';
+  const proximamente = Array.isArray(app.proximamentePara) && app.proximamentePara.includes(usuarioCard);
+  const isExternal = app.url && app.url !== '#' && !proximamente;
+  const badge = proximamente ? '<span class="card-badge">Próximamente</span>' : app.badge ? `<span class="card-badge">${app.badge}</span>` : '';
+  const onClick = proximamente ? 'title="Próximamente"' : isExternal ? `onclick="openApp('${app.url}')"` : 'onclick="alert(\'Próximamente\')"';
   return `
-      <div class="app-card color-${app.color}" ${onClick}>
+      <div class="app-card color-${app.color}${proximamente ? ' proximamente' : ''}" ${onClick}>
         ${badge}
         <div class="card-icon">${app.icon}</div>
         <div class="card-title">${app.title}</div>
