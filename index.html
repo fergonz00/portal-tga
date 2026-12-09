@@ -536,7 +536,7 @@ const APPS = [
   {
     id: 'calidad',
     title: 'Calidad',
-    desc: 'Encuestas de Ventas y Postventa, quejas, capacitacion y Control PCGC de VW.',
+    desc: 'Encuesta de Satisfaccion, encuestas de Ventas y Postventa, quejas, capacitacion y Control PCGC de VW.',
     url: 'https://calidad.titogonzalez.online',
     icon: 'Q',
     color: 'teal',
@@ -552,7 +552,11 @@ const APPS = [
     requiereUsuario: ['fngonzalez', 'fgonzalez', 'cgonzalez', 'marianom',
                       'mlopez', 'mlbitz',
                       'mlubrano', 'dlopez', 'jnaddeo', 'mcastro', 'jcastro', 'aloisi',
-                      'gbuena', 'jfazzini', 'ialonso', 'dclement'],
+                      'gbuena', 'jfazzini', 'ialonso', 'dclement',
+                      // Encuesta de Satisfaccion (09-12-2026): las administrativas confirman las
+                      // salidas del dia y las encuestadoras llaman y cargan. Quien entra lo decide
+                      // la app (encuestas-tga); aca solo se abre la puerta.
+                      'alaso', 'vfernandez', 'megerez', 'achernisky', 'ybaracetti'],
     // Los vendedores la ven en GRIS con "Proximamente" y no entran (Matias, 04-12-2026):
     // Control PCGC todavia no esta abierto para ellos. Para habilitarlos, vaciar esta
     // lista (y poner PCGC_VENDEDORES=1 en el proyecto pcgc-tga de Vercel).
