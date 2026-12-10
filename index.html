@@ -346,6 +346,15 @@ const ROLES_DE_UNA_APP = {
   // y Mis presupuestos. Si entra uno nuevo: tildarle este rol Y sumarlo a esa
   // lista, si no ve el portal entero.
   ahorro: 'precios',
+  // Roles de Calidad (10/12/2026): abren la tarjeta Calidad. Adentro, cada pagina
+  // (Encuesta de Satisfaccion y Control PCGC) lee estos mismos roles del portal para
+  // decidir que ve cada uno: es el UNICO lugar donde se dan esos permisos.
+  calidad: 'calidad',
+  direccion: 'calidad',
+  encuestadora: 'calidad',
+  adm_entregas: 'calidad',
+  pcgc_supervisor: 'calidad',
+  pcgc_recepcion: 'calidad',
 };
 
 // Sesion vigente en memoria (para gates de UI).
@@ -1186,12 +1195,22 @@ function _mostrarUsuarioModal(modo, u) {
     { value: 'chat_admin', label: 'Chat (WhatsApp)', desc: 'Acceso a la inbox del chat con IA' },
     { value: 'accesorios', label: 'Lista de Accesorios', desc: 'Solo la lista de precios de accesorios VW' },
     { value: 'ahorro', label: 'Plan de ahorro', desc: 'Solo Precios: Planes de ahorro, Fichas y Mis presupuestos' },
+    // Calidad: de aca salen los permisos de Encuesta de Satisfaccion y Control PCGC (ver ROLES_DE_UNA_APP).
+    { grupo: 'Calidad', value: 'calidad', label: 'Calidad', desc: 'Todo Calidad: Encuesta de Satisfacción y Control PCGC' },
+    { grupo: 'Calidad', value: 'direccion', label: 'Dirección', desc: 'Calidad: Encuesta de Satisfacción y Control PCGC (este último solo lectura)' },
+    { grupo: 'Calidad', value: 'encuestadora', label: 'Encuestadora', desc: 'Encuesta de Satisfacción: llamados, carga e informe' },
+    { grupo: 'Calidad', value: 'adm_entregas', label: 'Administrativa de entregas', desc: 'Encuesta de Satisfacción: salidas del día' },
+    { grupo: 'Calidad', value: 'pcgc_supervisor', label: 'Supervisor de ventas (PCGC)', desc: 'Control PCGC: asigna y sigue los leads' },
+    { grupo: 'Calidad', value: 'pcgc_recepcion', label: 'Recepción (PCGC)', desc: 'Control PCGC: registra los leads que entran' },
   ];
   const rolesMulti = (selArr) => {
     const sel = Array.isArray(selArr) && selArr.length ? selArr : [];
-    const opts = ROLES_DISPONIBLES.map(r => {
+    const opts = ROLES_DISPONIBLES.map((r, i) => {
       const checked = sel.includes(r.value) ? ' checked' : '';
-      return '<label style="display:flex; align-items:flex-start; gap:8px; padding:8px 10px; border:1px solid var(--vw-grey-2); border-radius:6px; cursor:pointer; background:white">'
+      const titulo = r.grupo && (i === 0 || ROLES_DISPONIBLES[i - 1].grupo !== r.grupo)
+        ? '<div style="font-size:12px; font-weight:700; color:var(--vw-blue); margin:10px 0 2px">' + r.grupo + ' <span style="font-weight:400; color:var(--vw-grey-4)">— quién entra a cada página de Calidad y qué puede hacer</span></div>'
+        : '';
+      return titulo + '<label style="display:flex; align-items:flex-start; gap:8px; padding:8px 10px; border:1px solid var(--vw-grey-2); border-radius:6px; cursor:pointer; background:white">'
         + '<input type="checkbox" name="usrRolMulti" value="' + r.value + '"' + checked + ' style="margin-top:2px; width:16px; height:16px; cursor:pointer">'
         + '<div style="flex:1; min-width:0">'
         +   '<div style="font-size:13px; font-weight:600; color:var(--vw-blue)">' + r.label + '</div>'
