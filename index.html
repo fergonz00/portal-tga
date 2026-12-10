@@ -560,16 +560,14 @@ const APPS = [
     // Por nombre quedan solo los que todavia no tienen rol propio:
     //  - los duenios;
     //  - mlopez (gerente de Postventa) y mlbitz: ven Postventa (lo decide gestion-next);
-    //  - los vendedores de Control PCGC (se cargan en su solapa Usuarios), hoy en gris.
+    //  - los vendedores de Control PCGC (se cargan en su solapa Usuarios).
     requiereUsuario: ['fngonzalez', 'fgonzalez', 'cgonzalez',
                       'mlopez', 'mlbitz',
                       'jnaddeo', 'mcastro', 'jcastro', 'aloisi',
                       'gbuena', 'jfazzini', 'ialonso'],
-    // Los vendedores la ven en GRIS con "Proximamente" y no entran (Matias, 04-12-2026):
-    // Control PCGC todavia no esta abierto para ellos. Para habilitarlos, vaciar esta
-    // lista (y poner PCGC_VENDEDORES=1 en el proyecto pcgc-tga de Vercel).
-    // dclement (Dominique) es Recepcion desde el 07-12-2026: entra. dlopez = supervisor.
-    proximamentePara: ['jnaddeo', 'mcastro', 'jcastro', 'aloisi', 'gbuena', 'jfazzini', 'ialonso'],
+    // Vendedores de Control PCGC HABILITADOS el 10-12-2026 (Matias): entran y ven solo "Mis leads".
+    // (Del 04-12 al 10-12 la vieron en gris con "Proximamente"; PCGC_VENDEDORES=1 en Vercel pcgc-tga.)
+    proximamentePara: [],
   },
   {
     id: 'campo',
