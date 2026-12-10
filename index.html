@@ -551,21 +551,20 @@ const APPS = [
     color: 'teal',
     badge: 'Privado',
     // Quien entra a la tarjeta ve solo lo que le corresponde: la pantalla de
-    // Calidad pregunta al API que solapas tiene habilitadas y esconde el resto.
-    // mlopez (gerente de Postventa), mlbitz y marianom ven SOLO Postventa;
-    // los duenios ven Ventas y Postventa.
-    // Control PCGC (04-12-2026): mlubrano (Calidad) y los vendedores entran a la
-    // tarjeta "Control PCGC" de adentro. Quien ve que lo decide la solapa Usuarios
-    // de Control PCGC; aca solo se abre la puerta. Al sumar un vendedor alla,
-    // sumarlo aca tambien.
-    requiereUsuario: ['fngonzalez', 'fgonzalez', 'cgonzalez', 'marianom',
+    // Calidad pregunta a cada pagina que tiene habilitado y esconde el resto.
+    // DESDE EL 10-12-2026 la tarjeta la abren sobre todo los ROLES DE CALIDAD (Usuarios →
+    // bloque Calidad: calidad, direccion, encuestadora, adm_entregas, pcgc_supervisor,
+    // pcgc_recepcion; ver ROLES_DE_UNA_APP). Esos mismos roles deciden que ve cada uno
+    // en Encuesta de Satisfaccion y en Control PCGC. Para dar o sacar acceso: tildar el
+    // rol en Usuarios, NO agregar nombres aca.
+    // Por nombre quedan solo los que todavia no tienen rol propio:
+    //  - los duenios;
+    //  - mlopez (gerente de Postventa) y mlbitz: ven Postventa (lo decide gestion-next);
+    //  - los vendedores de Control PCGC (se cargan en su solapa Usuarios), hoy en gris.
+    requiereUsuario: ['fngonzalez', 'fgonzalez', 'cgonzalez',
                       'mlopez', 'mlbitz',
-                      'mlubrano', 'dlopez', 'jnaddeo', 'mcastro', 'jcastro', 'aloisi',
-                      'gbuena', 'jfazzini', 'ialonso', 'dclement',
-                      // Encuesta de Satisfaccion (09-12-2026): las administrativas confirman las
-                      // salidas del dia y las encuestadoras llaman y cargan. Quien entra lo decide
-                      // la app (encuestas-tga); aca solo se abre la puerta.
-                      'alaso', 'vfernandez', 'megerez', 'achernisky', 'ybaracetti'],
+                      'jnaddeo', 'mcastro', 'jcastro', 'aloisi',
+                      'gbuena', 'jfazzini', 'ialonso'],
     // Los vendedores la ven en GRIS con "Proximamente" y no entran (Matias, 04-12-2026):
     // Control PCGC todavia no esta abierto para ellos. Para habilitarlos, vaciar esta
     // lista (y poner PCGC_VENDEDORES=1 en el proyecto pcgc-tga de Vercel).
@@ -876,6 +875,42 @@ function enterApp(session) {
   document.getElementById('btnSistema').style.display = _esSuperadmin() ? '' : 'none';
   renderCards();
   _renderImpersonateBanner();
+  refrescarRoles();
+}
+
+// Los roles se releen de la base cada vez que se abre el portal (10/12/2026). La sesion
+// dura 7 dias y guarda los roles del momento del login: sin esto, un rol que se tilda o se
+// saca en Usuarios recien se veia al volver a entrar. Ahora alcanza con recargar la pagina.
+// Si esta impersonando, relee los del usuario impersonado (mi_usuario con p_id, firmado por
+// el superadmin real). Si falla, sigue con los que tenia (no bloquea la entrada).
+async function refrescarRoles() {
+  const s = currentSession;
+  if (!s || !firmaVigente(s)) return;
+  const impersonando = !!s._impersonatedBy;
+  try {
+    const filas = await sbFetch('rpc/mi_usuario', {
+      method: 'POST',
+      body: JSON.stringify({
+        p_actor: actorFirmado(s),
+        p_actor_exp: s.session_exp,
+        p_actor_sig: s.session_sig,
+        p_id: impersonando ? s.id : null,
+      }),
+    });
+    const u = Array.isArray(filas) ? filas[0] : null;
+    if (!u || currentSession !== s) return;
+    const nuevos = (Array.isArray(u.roles) && u.roles.length) ? u.roles : (u.rol ? [u.rol] : ['vendedor']);
+    if (JSON.stringify(nuevos) === JSON.stringify(s.rolesArr) && u.rol === s.rol) return;
+    s.roles = u.roles;
+    s.rol = u.rol;
+    s.rolesArr = nuevos;
+    localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+    setSharedCookie(s);
+    renderCards();
+    document.getElementById('btnSistema').style.display = _esSuperadmin() ? '' : 'none';
+  } catch (e) {
+    console.warn('No se pudieron releer los roles:', e.message);
+  }
 }
 
 // Apps visibles para la sesión actual (real o impersonada), respetando
