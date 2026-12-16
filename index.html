@@ -355,6 +355,23 @@ const ROLES_DE_UNA_APP = {
   adm_entregas: 'calidad',
   pcgc_supervisor: 'calidad',
   pcgc_recepcion: 'calidad',
+
+  // Roles de Administracion (16/12/2026): abren la tarjeta Administración.
+  // Si son los UNICOS roles de la persona, ademas le recortan el resto del
+  // portal (es lo que hace soloRolesDeUnaApp mas abajo): asi el contador que
+  // entra solo a Impuestos no necesita ademas estar en USUARIOS_SOLO_SU_TARJETA.
+  adm_impuestos: 'controles',
+  adm_impuestos_lectura: 'controles',
+  adm_comprobantes: 'controles',
+  adm_comprobantes_usuario: 'controles',
+  adm_patentamiento: 'controles',
+  adm_patentamiento_carga: 'controles',
+  adm_patentamiento_lectura: 'controles',
+  adm_carpetas: 'controles',
+  adm_salidas: 'controles',
+  adm_cerokm: 'controles',
+  adm_cerokm_carga: 'controles',
+  adm_cerokm_lectura: 'controles',
 };
 
 // Sesion vigente en memoria (para gates de UI).
@@ -1242,13 +1259,48 @@ function _mostrarUsuarioModal(modo, u) {
     { grupo: 'Calidad', value: 'adm_entregas', label: 'Administrativa de entregas', desc: 'Encuesta de Satisfacción: salidas del día' },
     { grupo: 'Calidad', value: 'pcgc_supervisor', label: 'Supervisor de ventas (PCGC)', desc: 'Control PCGC: asigna y sigue los leads' },
     { grupo: 'Calidad', value: 'pcgc_recepcion', label: 'Recepción (PCGC)', desc: 'Control PCGC: registra los leads que entran' },
+    // Roles de Administracion (16/12/2026): abren la tarjeta Administración y
+    // ademas deciden a que modulo entra la persona y con que nivel. Los leen
+    // comprobantes-tga/lib/sso.js (Comprobantes, Patentamiento, Carpetas, Salidas,
+    // Cero KM e Impuestos) e iva-tga/lib/sso.js (Impuestos), siempre desde la
+    // BASE (RPC mi_usuario), nunca desde la cookie: la cookie la escribe el
+    // navegador y solo tiene firmado el par usuario+vencimiento.
+    //
+    // SUMAN a las listas de nombres que ya estaban en el codigo de esas apps:
+    // se entra por la lista O por el tilde, asi nadie perdio el acceso que tenia
+    // el 16/12. Lo nuevo se da tildando aca; cuando esten todos cargados se
+    // pueden vaciar aquellas listas.
+    //
+    // Carpetas: el tilde da acceso TOTAL. Los roles del circuito (recepcion,
+    // aprobacion, administrativas, despacho, lectura) y que vendedor de Oversoft
+    // es cada uno siguen saliendo de comprobantes-tga/config/carpetas.json,
+    // porque no son un permiso sino un lugar en el circuito.
+    { grupo: 'Administración', value: 'adm_impuestos', label: 'Impuestos', desc: 'Liquidación de IVA: sube los archivos, decide y guarda el mes' },
+    { grupo: 'Administración', value: 'adm_impuestos_lectura', label: 'Impuestos (solo lectura)', desc: 'Liquidación de IVA: abre meses guardados y mira, no toca nada' },
+    { grupo: 'Administración', value: 'adm_comprobantes', label: 'Control de Comprobantes', desc: 'Todo, incluido eliminar' },
+    { grupo: 'Administración', value: 'adm_comprobantes_usuario', label: 'Comprobantes (sin eliminar)', desc: 'Todo menos eliminar comprobantes' },
+    { grupo: 'Administración', value: 'adm_patentamiento', label: 'Control de Patentamiento', desc: 'Todo: cargar, anular y eliminar' },
+    { grupo: 'Administración', value: 'adm_patentamiento_carga', label: 'Patentamiento (carga)', desc: 'Carga controles; no anula ni elimina' },
+    { grupo: 'Administración', value: 'adm_patentamiento_lectura', label: 'Patentamiento (solo lectura)', desc: 'Solo mirar los controles' },
+    { grupo: 'Administración', value: 'adm_carpetas', label: 'Carpetas', desc: 'Acceso total: carga cualquier preventa' },
+    { grupo: 'Administración', value: 'adm_salidas', label: 'Salidas', desc: 'Calendario de salidas de autos (solo consulta)' },
+    { grupo: 'Administración', value: 'adm_cerokm', label: 'Datos El Cero KM', desc: 'Pide los leads, reclama y carga el resultado' },
+    { grupo: 'Administración', value: 'adm_cerokm_carga', label: 'Cero KM (carga)', desc: 'Tilda lo subido a la plataforma y deja notas' },
+    { grupo: 'Administración', value: 'adm_cerokm_lectura', label: 'Cero KM (solo lectura)', desc: 'Solo mirar' },
   ];
+  // Lo que se aclara al lado del titulo de cada grupo. Estaba escrito a mano y
+  // decia "de Calidad" para cualquier grupo: al sumar Administración (16/12/2026)
+  // el encabezado mentia.
+  const AYUDA_DE_GRUPO = {
+    'Calidad': 'quién entra a cada página de Calidad y qué puede hacer',
+    'Administración': 'a qué módulo entra y con qué nivel',
+  };
   const rolesMulti = (selArr) => {
     const sel = Array.isArray(selArr) && selArr.length ? selArr : [];
     const opts = ROLES_DISPONIBLES.map((r, i) => {
       const checked = sel.includes(r.value) ? ' checked' : '';
       const titulo = r.grupo && (i === 0 || ROLES_DISPONIBLES[i - 1].grupo !== r.grupo)
-        ? '<div style="font-size:12px; font-weight:700; color:var(--vw-blue); margin:10px 0 2px">' + r.grupo + ' <span style="font-weight:400; color:var(--vw-grey-4)">— quién entra a cada página de Calidad y qué puede hacer</span></div>'
+        ? '<div style="font-size:12px; font-weight:700; color:var(--vw-blue); margin:10px 0 2px">' + r.grupo + ' <span style="font-weight:400; color:var(--vw-grey-4)">— ' + (AYUDA_DE_GRUPO[r.grupo] || '') + '</span></div>'
         : '';
       return titulo + '<label style="display:flex; align-items:flex-start; gap:8px; padding:8px 10px; border:1px solid var(--vw-grey-2); border-radius:6px; cursor:pointer; background:white">'
         + '<input type="checkbox" name="usrRolMulti" value="' + r.value + '"' + checked + ' style="margin-top:2px; width:16px; height:16px; cursor:pointer">'
@@ -1259,7 +1311,7 @@ function _mostrarUsuarioModal(modo, u) {
         + '</label>';
     }).join('');
     return '<div style="margin-bottom:10px">'
-      + '<div style="font-size:12px; color:var(--vw-grey-4); margin-bottom:6px">Roles (podés tildar más de uno)</div>'
+      + '<div style="font-size:12px; color:var(--vw-grey-4); margin-bottom:6px">Roles (podés tildar más de uno, o ninguno)</div>'
       + '<div style="display:flex; flex-direction:column; gap:6px">' + opts + '</div>'
       + '</div>';
   };
@@ -1353,6 +1405,16 @@ async function guardarUsuarioModal(modo, id) {
   // mandaba rolesSel[0] —el primero que estuviera tildado—, asi que tildar solo
   // "Chat" o solo "Lista de Accesorios" reventaba el alta contra el CHECK y
   // obligaba a tildar Vendedor de prepo aunque no correspondiera.
+  // Ya no se exige tildar al menos un rol (16/12/2026): hay cuentas que no son
+  // de nadie del equipo de ventas —el contador, por ejemplo— y que solo entran a
+  // un modulo de Administracion, donde el permiso lo da su propio tilde.
+  //
+  // OJO con la columna base: el CHECK obliga a 'vendedor' o 'admin', asi que una
+  // cuenta sin ningun tilde igual guarda rol='vendedor'. Eso NO le da acceso de
+  // vendedor mientras `roles` tenga algo, porque las apps usan la columna base
+  // solo como respaldo cuando el array viene vacio (en f01, por ejemplo:
+  // `roles.length ? roles : [rol]`). Una cuenta con CERO tildes entra a F01,
+  // Precios, Tasador y Consulta 0KM: dejarla sin ningun tilde no la encierra.
   function rolBaseDe(rolesSel) {
     return rolesSel.includes('admin') ? 'admin' : 'vendedor';
   }
@@ -1372,7 +1434,6 @@ async function guardarUsuarioModal(modo, id) {
     if (!nombre) return _mostrarErrorUsuario('Nombre es obligatorio');
     const v = validarClaveUsuario(clave);
     if (!v.ok) return _mostrarErrorUsuario(v.msg);
-    if (!rolesSel.length) return _mostrarErrorUsuario('Tildá al menos un rol');
     if (usuariosData.some(u => u.usuario === usuario)) return _mostrarErrorUsuario('Ya existe un usuario con ese nombre');
 
     try {
@@ -1404,7 +1465,6 @@ async function guardarUsuarioModal(modo, id) {
     const callmebot = (document.getElementById('usrCallmebot').value || '').trim();
     const activo = document.getElementById('usrActivo').checked;
     if (!nombre) return _mostrarErrorUsuario('Nombre es obligatorio');
-    if (!rolesSel.length) return _mostrarErrorUsuario('Tildá al menos un rol');
 
     try {
       await sbFetch('rpc/editar_usuario', {
