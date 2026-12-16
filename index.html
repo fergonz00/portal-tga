@@ -320,7 +320,7 @@ const IMPERSONAR_SOLO_OWNER = ['marianom'];
 // (via requiereUsuario) y NO las apps abiertas a todos. Ej: 'admincampo'
 // (Valeria) solo ve la tarjeta Campo, ninguna otra del ecosistema.
 // jmarquevich y cbedorrou (despacho de autos para exhibición): solo Administración y Lista de Accesorios.
-const USUARIOS_SOLO_SU_TARJETA = ['admincampo', 'isaybode', 'marianom', 'mlopez', 'mlbitz', 'repuestos', 'gcordoba', 'rgonzalez', 'pdamico', 'dclement', 'jmarquevich', 'cbedorrou', 'mmarandola', 'mkfuri'];
+const USUARIOS_SOLO_SU_TARJETA = ['admincampo', 'isaybode', 'marianom', 'mlopez', 'mlbitz', 'repuestos', 'gcordoba', 'rgonzalez', 'pdamico', 'dclement', 'jmarquevich', 'cbedorrou', 'mmarandola', 'mkfuri', 'ngramajo'];
 // Usuarios para los que las apps con group:'otros' se agrupan bajo la tarjeta
 // "Otros" (sub-vista). Es SOLO una agrupación visual: el resto del equipo sigue
 // viendo esas apps sueltas en la grilla, según lo que le permita su rol. No saca
@@ -631,7 +631,8 @@ const APPS = [
     // desde el 05/11/2026, marianom) + gcordoba (perfil Accesorios, vista recortada).
     // Sumar a alguien aca solo le muestra la tarjeta: quien ENTRA y quien MODIFICA lo
     // deciden postventa-tga (allowlist + ADMIN). Marianom/gcordoba NO estan en ADMIN.
-    requiereUsuario: ['mlubrano', 'fngonzalez', 'cgonzalez', 'fgonzalez', 'mlopez', 'marianom', 'gcordoba'],
+    // ngramajo (Natalia Gramajo, 16/12/2026): perfil Mecanicos, adentro solo ve esa pagina.
+    requiereUsuario: ['mlubrano', 'fngonzalez', 'cgonzalez', 'fgonzalez', 'mlopez', 'marianom', 'gcordoba', 'ngramajo'],
   },
   {
     id: 'repuestos',
