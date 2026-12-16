@@ -320,7 +320,7 @@ const IMPERSONAR_SOLO_OWNER = ['marianom'];
 // (via requiereUsuario) y NO las apps abiertas a todos. Ej: 'admincampo'
 // (Valeria) solo ve la tarjeta Campo, ninguna otra del ecosistema.
 // jmarquevich y cbedorrou (despacho de autos para exhibición): solo Administración y Lista de Accesorios.
-const USUARIOS_SOLO_SU_TARJETA = ['admincampo', 'isaybode', 'marianom', 'mlopez', 'mlbitz', 'repuestos', 'gcordoba', 'rgonzalez', 'pdamico', 'dclement', 'jmarquevich', 'cbedorrou', 'mmarandola'];
+const USUARIOS_SOLO_SU_TARJETA = ['admincampo', 'isaybode', 'marianom', 'mlopez', 'mlbitz', 'repuestos', 'gcordoba', 'rgonzalez', 'pdamico', 'dclement', 'jmarquevich', 'cbedorrou', 'mmarandola', 'mkfuri'];
 // Usuarios para los que las apps con group:'otros' se agrupan bajo la tarjeta
 // "Otros" (sub-vista). Es SOLO una agrupación visual: el resto del equipo sigue
 // viendo esas apps sueltas en la grilla, según lo que le permita su rol. No saca
@@ -674,6 +674,10 @@ const APPS = [
       // Dominique (03/11/2026): el servidor ya le daba Comprobantes y la carga de
       // Patentamiento, pero faltaba aca y por eso no le aparecia la tarjeta.
       'dclement',
+      // Martin Kfuri (16/12/2026): el contador. Entra SOLO a Impuestos, como
+      // Monica. Es usuario restringido (USUARIOS_SOLO_SU_TARJETA): sin esta
+      // linea no ve ninguna tarjeta.
+      'mkfuri',
       // Mariano Muñiz (16/11/2026): entra SOLO a Carpetas y SOLO para mirar.
       // Es usuario restringido (USUARIOS_SOLO_SU_TARJETA): sin esta linea no ve
       // la tarjeta. Lo que puede hacer adentro lo decide comprobantes-tga.
