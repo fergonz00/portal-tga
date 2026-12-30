@@ -591,7 +591,10 @@ const APPS = [
                       'smiranda', 'dsavant'],   // los dos nuevos (30/12/2026)
     // Vendedores de Control PCGC HABILITADOS el 10-12-2026 (Matias): entran y ven solo "Mis leads".
     // (Del 04-12 al 10-12 la vieron en gris con "Proximamente"; PCGC_VENDEDORES=1 en Vercel pcgc-tga.)
-    proximamentePara: [],
+    // Sergio Miranda y Damian Savant (30/12/2026): la ven en gris hasta que
+    // esten cargados como vendedores en la solapa Usuarios de PCGC, que los
+    // cruza POR NOMBRE contra Salesforce. Sin eso entran y no hay nada suyo.
+    proximamentePara: ['smiranda', 'dsavant'],
   },
   {
     id: 'campo',
@@ -709,6 +712,11 @@ const APPS = [
       // Es usuario restringido (USUARIOS_SOLO_SU_TARJETA): sin esta linea no ve
       // la tarjeta. Lo que puede hacer adentro lo decide comprobantes-tga.
       'marianom'],
+    // Sergio Miranda y Damian Savant (30/12/2026): en gris hasta que Administracion
+    // los cargue en OVERSOFT. Carpetas los reconoce por el `vendedorid` de
+    // comprobantes-tga/config/carpetas.json; sin eso la tarjeta se ve pero
+    // adentro da 'tu usuario no tiene acceso a Administracion'.
+    proximamentePara: ['smiranda', 'dsavant'],
   },
   {
     id: 'camaras',
