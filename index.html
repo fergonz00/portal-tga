@@ -505,6 +505,12 @@ const APPS = [
     // (Arrancaron con rol 'accesorios', que se usaba para taparles el resto pero
     // les mostraba la lista de accesorios en vez de Precios.)
     tambienRestringidos: ['repuestos', 'dclement', 'nreynoso', 'gsacarelo', 'ajacobo', 'jtoloza'],
+    // Damian Savant (30/12/2026, pedido de Matias): todavia NO usa el CRM. Ve la
+    // tarjeta en gris con "Proximamente" y no la puede abrir. Es solo lo que se
+    // DIBUJA: lo que de verdad lo frena es que su usuario esta inactivo en
+    // `vendedores`, asi que el login lo rechaza aunque escriba la direccion.
+    // Para habilitarlo: sacarlo de aca Y reactivarlo en el CRM (Staff).
+    proximamentePara: ['dsavant'],
   },
   {
     id: 'chat',
